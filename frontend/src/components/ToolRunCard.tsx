@@ -69,7 +69,7 @@ function StepRow({ step, last }: { step: ToolStep; last: boolean }) {
                 : "text-foreground dark:text-dark-foreground font-medium"
             }
           >
-            {step.label}
+            {typeof step.label === "string" ? step.label : String(step.label)}
           </span>
           {expandable && (
             <ChevronDown
@@ -107,7 +107,9 @@ function StepRow({ step, last }: { step: ToolStep; last: boolean }) {
                   <div className="tool-detail">
                     <span className="tool-detail-key">结果</span>
                     <div className="whitespace-pre-wrap break-words max-h-36 overflow-y-auto text-[12px] leading-5">
-                      {step.output}
+                      {typeof step.output === "string"
+                        ? step.output
+                        : JSON.stringify(step.output, null, 2)}
                     </div>
                   </div>
                 )}

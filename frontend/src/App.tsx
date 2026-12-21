@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 import AppLayout from "./layouts/AppLayout";
+import ErrorBoundary from "./components/ErrorBoundary";
 import ChatPage from "./pages/ChatPage";
 import KnowledgeBasePage from "./pages/KnowledgeBasePage";
 import ModelsPage from "./pages/ModelsPage";
@@ -44,16 +45,18 @@ export default function App() {
 
   return (
     <AppContext.Provider value={{ ...state, update }}>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<ChatPage />} />
-          <Route path="/chat" element={<ChatPage />} />
-          <Route path="/knowledge" element={<KnowledgeBasePage />} />
-          <Route path="/models" element={<ModelsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<ChatPage />} />
-        </Route>
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/knowledge" element={<KnowledgeBasePage />} />
+            <Route path="/models" element={<ModelsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<ChatPage />} />
+          </Route>
+        </Routes>
+      </ErrorBoundary>
     </AppContext.Provider>
   );
 }

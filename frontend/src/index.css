@@ -220,3 +220,13 @@
   50% { transform: scale(1.35); opacity: 0.6; }
 }
 .pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+
+/* Markdown 渲染兜底：渲染异常时降级为可读纯文本 */
+.md-fallback {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.75;
+  margin: 0;
+}

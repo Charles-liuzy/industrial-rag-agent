@@ -250,15 +250,21 @@ export default function ChatPage() {
                 )
               );
               break;
-            case "source_reference":
+            case "source_reference": {
+              // 后端载荷为 { source: {...} }，需解包；兼容直接平铺的情况
+              const src =
+                d && typeof d === "object" && typeof (d as any).source === "object"
+                  ? (d as any).source
+                  : d;
               setMessages((ms) =>
                 ms.map((m) =>
                   m.id === assistantMsg.id
-                    ? { ...m, sources: [...(m.sources || []), d] }
+                    ? { ...m, sources: [...(m.sources || []), src] }
                     : m
                 )
               );
               break;
+            }
             case "error":
               setError(d.message || "出错了，请稍后重试");
               patchMessage(assistantMsg.id, { streaming: false });
