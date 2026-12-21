@@ -1,0 +1,222 @@
+@import "katex/dist/katex.min.css";
+@import "highlight.js/styles/github.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  .dark body {
+    @apply bg-dark-background text-dark-foreground;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl;
+  }
+  .dark .glass {
+    @apply bg-dark-card/70;
+  }
+  .card-apple {
+    @apply bg-card rounded-apple shadow-soft border border-border;
+  }
+  .dark .card-apple {
+    @apply bg-dark-card border-white/10;
+  }
+
+  /* ---------- 用户气泡 ---------- */
+  .user-bubble {
+    @apply max-w-[85%] bg-[#E8EDF5] dark:bg-[#2C2C2E] rounded-2xl rounded-tr-md px-5 py-3 text-[15px] leading-7;
+  }
+
+  /* ---------- 悬浮输入框 ---------- */
+  .chat-input {
+    @apply flex items-end gap-2 bg-card rounded-[26px] border border-border shadow-lift px-2 py-1.5 transition-all;
+  }
+  .dark .chat-input {
+    @apply bg-dark-card border-white/10;
+  }
+  .chat-input-focused {
+    @apply border-accent/50 ring-4 ring-accent/10;
+  }
+  .input-icon-btn {
+    @apply w-9 h-9 rounded-full flex items-center justify-center text-muted dark:text-dark-muted hover:bg-black/5 dark:hover:bg-white/10 transition flex-shrink-0;
+  }
+  .input-send-btn {
+    @apply w-9 h-9 rounded-full text-white flex items-center justify-center disabled:opacity-25 transition flex-shrink-0;
+  }
+
+  /* ---------- 工具执行卡片 ---------- */
+  .task-card {
+    @apply rounded-2xl border border-border dark:border-white/10 bg-card/80 dark:bg-dark-card/80 backdrop-blur overflow-hidden max-w-xl;
+  }
+  .task-card-header {
+    @apply w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition;
+  }
+  .task-pulse {
+    @apply w-[11px] h-[11px] rounded-full bg-accent/25 relative;
+  }
+  .task-pulse::after {
+    content: "";
+    @apply absolute inset-[3px] rounded-full bg-accent;
+    animation: task-ping 1.2s ease-in-out infinite;
+  }
+  .tool-line {
+    @apply w-px flex-1 bg-border dark:bg-white/10 my-1;
+    min-height: 10px;
+  }
+  .tool-check {
+    @apply w-[15px] h-[15px] rounded-full bg-green-500/15 text-green-600 dark:text-green-400 flex items-center justify-center flex-shrink-0;
+  }
+  .tool-detail {
+    @apply rounded-lg bg-black/[0.03] dark:bg-white/5 px-3 py-2 text-[12px] text-muted dark:text-dark-muted;
+  }
+  .tool-detail-key {
+    @apply block text-[10px] uppercase tracking-wide text-muted/60 dark:text-dark-muted/60 mb-0.5;
+  }
+  .tool-detail code {
+    @apply text-[12px] font-mono text-foreground/80 dark:text-dark-foreground/80;
+  }
+
+  /* ---------- 来源引用卡片 ---------- */
+  .source-card {
+    @apply rounded-xl border border-border dark:border-white/10 bg-card/70 dark:bg-dark-card/70 overflow-hidden transition hover:shadow-soft;
+  }
+  .source-icon {
+    @apply w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0;
+  }
+
+  /* ---------- 消息操作 ---------- */
+  .msg-action {
+    @apply p-1.5 rounded-lg text-muted dark:text-dark-muted hover:bg-black/5 dark:hover:bg-white/10 transition;
+  }
+
+  /* ---------- 思考点动画 ---------- */
+  .thinking-dots {
+    @apply flex items-center gap-1.5 py-2;
+  }
+  .thinking-dots span {
+    @apply w-[7px] h-[7px] rounded-full bg-muted/40 dark:bg-dark-muted/40;
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+}
+
+/* ---------- Markdown 排版 ---------- */
+.prose-industrial {
+  @apply break-words;
+}
+.prose-industrial p {
+  @apply my-2.5 leading-7;
+}
+.prose-industrial ul {
+  @apply list-disc pl-6 my-2.5 space-y-1;
+}
+.prose-industrial ol {
+  @apply list-decimal pl-6 my-2.5 space-y-1;
+}
+.prose-industrial h1,
+.prose-industrial h2,
+.prose-industrial h3,
+.prose-industrial h4 {
+  @apply font-semibold mt-5 mb-2 tracking-tight;
+}
+.prose-industrial h1 { font-size: 1.3em; }
+.prose-industrial h2 { font-size: 1.18em; }
+.prose-industrial h3 { font-size: 1.05em; }
+.prose-industrial blockquote {
+  @apply border-l-[3px] border-accent/60 pl-4 my-3 text-muted dark:text-dark-muted;
+}
+.prose-industrial table {
+  @apply w-full text-[13.5px] my-3 border-collapse rounded-xl overflow-hidden;
+}
+.prose-industrial th {
+  @apply bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/10 px-3 py-2 text-left font-semibold;
+}
+.prose-industrial td {
+  @apply border border-black/10 dark:border-white/10 px-3 py-2 text-left;
+}
+.prose-industrial hr {
+  @apply my-4 border-border dark:border-white/10;
+}
+
+/* 工业参数高亮 */
+.param-strong {
+  @apply font-semibold text-accent bg-accent/[0.07] px-1 py-0.5 rounded;
+}
+
+/* 行内代码 */
+.inline-code {
+  @apply text-[0.88em] font-mono bg-black/[0.06] dark:bg-white/10 px-1.5 py-0.5 rounded-md;
+}
+
+/* 代码块 */
+.code-block {
+  @apply my-3 rounded-xl overflow-hidden border border-black/10 dark:border-white/10;
+}
+.code-block-header {
+  @apply flex items-center justify-between px-3.5 py-1.5 bg-black/[0.04] dark:bg-white/[0.06] text-[11px] text-muted dark:text-dark-muted font-mono;
+}
+.code-block-header button {
+  @apply flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-black/10 dark:hover:bg-white/10 transition;
+}
+.code-block pre {
+  @apply m-0 p-3.5 overflow-x-auto text-[13px] leading-6 bg-white dark:bg-[#1C1C1E];
+}
+.code-block pre code {
+  @apply font-mono;
+}
+.dark .code-block pre {
+  background: #161618;
+}
+
+/* 链接 */
+.md-link {
+  @apply text-accent hover:underline;
+}
+
+/* KaTeX 适配 */
+.prose-industrial .katex-display {
+  @apply my-3 overflow-x-auto overflow-y-hidden;
+}
+
+/* highlight.js 深色模式 */
+.dark .hljs {
+  @apply text-[#D4D4D4];
+  background: transparent;
+}
+.dark .hljs-comment, .dark .hljs-quote { color: #6a9955; }
+.dark .hljs-keyword, .dark .hljs-selector-tag { color: #569cd6; }
+.dark .hljs-string, .dark .hljs-regexp { color: #ce9178; }
+.dark .hljs-number, .dark .hljs-literal { color: #b5cea8; }
+.dark .hljs-title, .dark .hljs-section, .dark .hljs-name { color: #dcdcaa; }
+.dark .hljs-attr, .dark .hljs-variable { color: #9cdcfe; }
+.dark .hljs-built_in { color: #4ec9b0; }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { @apply bg-black/15 dark:bg-white/15 rounded-full; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 动画 */
+@keyframes task-ping {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
