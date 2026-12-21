@@ -70,10 +70,10 @@ export default function ChatPage() {
     if (nearBottomRef.current) {
       containerRef.current?.scrollTo({
         top: containerRef.current.scrollHeight,
-        behavior: "smooth",
+        behavior: busy ? "auto" : "smooth",
       });
     }
-  }, [messages]);
+  }, [messages, busy]);
 
   const jumpToBottom = () => {
     containerRef.current?.scrollTo({
@@ -173,6 +173,28 @@ export default function ChatPage() {
       const abort = new AbortController();
       abortRef.current = abort;
 
+      // 流式渲染节流：token 先缓冲，每 60ms 批量刷新一次，
+      // 避免每个 token 都触发整页重绘（长回答时会造成明显卡顿）
+      let pendingDelta = "";
+      let flushTimer: number | null = null;
+      const flushDelta = () => {
+        flushTimer = null;
+        if (!pendingDelta) return;
+        const chunk = pendingDelta;
+        pendingDelta = "";
+        setMessages((ms) =>
+          ms.map((m) =>
+            m.id === assistantMsg.id ? { ...m, content: m.content + chunk } : m
+          )
+        );
+      };
+      const cancelFlush = () => {
+        if (flushTimer !== null) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+      };
+
       try {
         for await (const evt of streamChat(
           {
@@ -242,13 +264,10 @@ export default function ChatPage() {
               break;
             case "message_chunk":
               update({ agentStatus: "streaming" });
-              setMessages((ms) =>
-                ms.map((m) =>
-                  m.id === assistantMsg.id
-                    ? { ...m, content: m.content + d.delta }
-                    : m
-                )
-              );
+              pendingDelta += d.delta ?? "";
+              if (flushTimer === null) {
+                flushTimer = window.setTimeout(flushDelta, 60);
+              }
               break;
             case "source_reference": {
               // 后端载荷为 { source: {...} }，需解包；兼容直接平铺的情况
@@ -274,7 +293,9 @@ export default function ChatPage() {
               break;
           }
         }
-        // 完成：所有步骤标记完成
+        // 完成：先把缓冲的 token 全部落盘，再标记步骤完成
+        cancelFlush();
+        flushDelta();
         setMessages((ms) =>
           ms.map((m) =>
             m.id === assistantMsg.id
@@ -306,6 +327,8 @@ export default function ChatPage() {
           patchMessage(assistantMsg.id, { streaming: false });
         }
       } finally {
+        cancelFlush();
+        flushDelta();
         abortRef.current = null;
         setBusy(false);
         update({ agentStatus: "idle" });

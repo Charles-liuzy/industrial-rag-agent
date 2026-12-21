@@ -76,10 +76,15 @@ if _FRONTEND_DIST.exists():
         # API 路由优先（已注册在前）；其余路径回退到 SPA index.html
         if full_path.startswith("api/"):
             raise HTTPException(404)
+        # index.html 禁缓存，保证前端更新后浏览器立即拿到新版；
+        # 带内容哈希的 js/css 静态资源可长期缓存
+        no_cache = {"Cache-Control": "no-cache"}
         file = _FRONTEND_DIST / full_path
         if full_path and file.is_file():
+            if file.suffix == ".html":
+                return FileResponse(str(file), headers=no_cache)
             return FileResponse(str(file))
-        return FileResponse(str(_FRONTEND_DIST / "index.html"))
+        return FileResponse(str(_FRONTEND_DIST / "index.html"), headers=no_cache)
 
 
 def main() -> None:
