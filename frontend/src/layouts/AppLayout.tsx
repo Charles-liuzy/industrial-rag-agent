@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Bot,
+  Check,
   Database,
   Plus,
   Settings,
   Sparkles,
   Moon,
   Sun,
+  X,
 } from "lucide-react";
 import { useAppState } from "../hooks/useAppState";
 import { chatApi } from "../services/api";
@@ -82,11 +84,35 @@ function HeaderBar() {
 export default function AppLayout() {
   const { dark, update } = useAppState();
   const [conversations, setConversations] = useState<ConversationMeta[]>([]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const confirmTimer = useRef<number | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const refreshConversations = () => {
     chatApi.list().then(setConversations).catch(() => {});
   };
   useEffect(refreshConversations, []);
+
+  const askDelete = (id: string) => {
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    setConfirmDeleteId(id);
+    confirmTimer.current = window.setTimeout(() => setConfirmDeleteId(null), 2500);
+  };
+
+  const deleteConversation = async (id: string) => {
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    setConfirmDeleteId(null);
+    try {
+      await chatApi.remove(id);
+    } catch {
+      return;
+    }
+    setConversations((cs) => cs.filter((c) => c.id !== id));
+    // 删掉的正是当前打开的对话时，回到新对话
+    const current = new URLSearchParams(location.search).get("conv");
+    if (current === id) navigate("/");
+  };
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -135,13 +161,33 @@ export default function AppLayout() {
         <div className="flex-1 overflow-y-auto px-4 py-2">
           <div className="text-xs text-muted dark:text-dark-muted px-3 pb-2">历史对话</div>
           {conversations.map((c) => (
-            <NavLink
-              key={c.id}
-              to={`/?conv=${c.id}`}
-              className="block px-3 py-2 rounded-lg text-[13px] text-muted dark:text-dark-muted hover:bg-black/5 dark:hover:bg-white/5 truncate transition"
-            >
-              {c.title || "新对话"}
-            </NavLink>
+            <div key={c.id} className="group relative">
+              <NavLink
+                to={`/?conv=${c.id}`}
+                className="block px-3 py-2 pr-8 rounded-lg text-[13px] text-muted dark:text-dark-muted hover:bg-black/5 dark:hover:bg-white/5 truncate transition"
+              >
+                {c.title || "新对话"}
+              </NavLink>
+              <button
+                title={confirmDeleteId === c.id ? "再次点击确认删除" : "删除对话"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (confirmDeleteId === c.id) {
+                    deleteConversation(c.id);
+                  } else {
+                    askDelete(c.id);
+                  }
+                }}
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center transition ${
+                  confirmDeleteId === c.id
+                    ? "opacity-100 bg-red-500/10 text-red-500"
+                    : "opacity-0 group-hover:opacity-100 text-muted/60 hover:text-red-500 hover:bg-red-500/10"
+                }`}
+              >
+                {confirmDeleteId === c.id ? <Check size={13} /> : <X size={13} />}
+              </button>
+            </div>
           ))}
         </div>
 
