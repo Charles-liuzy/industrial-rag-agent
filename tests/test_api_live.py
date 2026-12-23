@@ -10,6 +10,7 @@ import pytest
 import requests
 
 BASE_URL = "http://127.0.0.1:8000"
+TIMEOUT = 15
 
 
 def _server_up() -> bool:
@@ -20,7 +21,7 @@ def _server_up() -> bool:
 
 
 def _first_kb_id() -> str:
-    r = requests.get(f"{BASE_URL}/api/knowledge-bases", timeout=10)
+    r = requests.get(f"{BASE_URL}/api/knowledge-bases", timeout=TIMEOUT)
     r.raise_for_status()
     kbs = r.json()
     assert kbs, "没有任何知识库，请先上传 PDF 构建知识库"
@@ -31,7 +32,7 @@ pytestmark = pytest.mark.skipif(not _server_up(), reason="后端服务未运行�
 
 
 def test_模型列表():
-    r = requests.get(f"{BASE_URL}/api/models", timeout=10)
+    r = requests.get(f"{BASE_URL}/api/models", timeout=TIMEOUT)
     assert r.status_code == 200
     assert isinstance(r.json(), list)
     assert len(r.json()) > 0
@@ -47,10 +48,10 @@ def test_rag检索():
         "similarity_threshold": 0.0,
         "search_type": "similarity",
     }
-    r = requests.post(f"{BASE_URL}/api/rag/search", json=payload, timeout=120)
-
+    r = requests.post(f"{BASE_URL}/api/rag/search", json=payload, timeout=TIMEOUT)
     assert r.status_code == 200
     assert r.json()["query"] == "额定功率是多少"
+    assert len(r.json()["results"]) > 0
     assert len(r.json()["results"]) <= 3
     assert "source" in r.json()["results"][0]
     assert r.json()["results"][0]["score"] > 0
@@ -58,6 +59,5 @@ def test_rag检索():
 
 def test_rag检索_空问题():
     payload = {"query": "", "knowledge_base_id": _first_kb_id(), "top_k": 3}
-    r = requests.post(f"{BASE_URL}/api/rag/search", json=payload, timeout=30)
-
+    r = requests.post(f"{BASE_URL}/api/rag/search", json=payload, timeout=TIMEOUT)
     assert r.status_code == 422

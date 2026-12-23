@@ -118,6 +118,9 @@ Embedding 模型只负责中文语义向量化，与生成回答的大语言模�
 .venv/Scripts/python.exe -m pytest tests/ -v
 ```
 
+- 离线单元测试：PDF 解析、中文切片、计算器工具、API Key 加密脱敏等（`tests/test_*.py`）
+- API 连通性测试（`tests/test_api_live.py`）：模型列表、RAG 检索、空查询参数校验；需后端运行中，未启动时自动跳过
+
 ## 隐私说明
 
 所有文件、向量、配置仅存本地 `data/`。调用外部大模型时检索片段会发送给对应提供商；
